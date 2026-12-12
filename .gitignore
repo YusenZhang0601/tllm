@@ -1,0 +1,41 @@
+# Compiled binaries & build artifacts
+build/
+dist/
+target/
+out/
+*.exe
+*.dll
+*.so
+*.dylib
+*.lib
+*.a
+*.o
+*.obj
+*.pdb
+*.ptx
+*.cubin
+kernels_*_ptx.h
+
+# Model weights, caches, and heavy runtime dumps
+*.gguf
+*.safetensors
+*.bin
+*.q4pack
+*.q4ep
+*.tsv
+runs/
+golden/
+models/
+
+# Python / OS / Editor
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.DS_Store
+._*
+Thumbs.db
+*.local.toml
+.env
+.env.*

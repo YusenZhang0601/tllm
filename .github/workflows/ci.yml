@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    name: Hygiene, Pure-Rust Gateway & Harness Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run deterministic repo validator & zero-leak forensics
+        run: python3 tools/validate_repo.py
+
+      - name: Run red-team & benchmark harness unit tests
+        run: python3 -m unittest discover -s harness -v
+
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Test & release-build zero-crate pure-Rust tri-protocol gateway
+        run: |
+          cargo test --manifest-path gateway/tri-protocol-rs/Cargo.toml
+          cargo build --release --manifest-path gateway/tri-protocol-rs/Cargo.toml
+          ls -lh gateway/tri-protocol-rs/target/release/qwen4-gateway

@@ -1,0 +1,46 @@
+# qwen4-gateway configuration file
+# Edit this file and restart the gateway to change behavior — no recompilation required.
+
+[server]
+host = "127.0.0.1"
+port = 18089
+# Maximum incoming HTTP request body size in bytes (64 MiB comfortably holds 512K UTF-8 prompts)
+max_body_bytes = 67108864
+# Upstream request read/prefill timeout in seconds (30 min for extreme 512K cold prefill)
+upstream_timeout_secs = 1800
+
+[upstream]
+base_url = "http://127.0.0.1:18088"
+# Optional API key for remote/Beijing gateway exposure; leave empty to disable auth on localhost.
+# Accepts both `Authorization: Bearer <key>` and `x-api-key: <key>`.
+api_key = ""
+
+[model]
+id = "qwen4-35b-a3b"
+aliases = ["Qwen4-35B-A3B", "tony-qwen4-native"]
+owned_by = "tony-qwen4-native"
+context_length = 524288
+template = "qwen4"
+
+[defaults]
+# Default output token budget ONLY when client omits max_tokens / max_output_tokens.
+# Automatically clamped to remaining context window so long prompts never fail spuriously.
+# Explicit client max_tokens requests are passed through without artificial cap.
+max_tokens = 16384
+temperature = 0.6
+top_p = 0.95
+top_k = 20
+# Supported: off | low | high | xhigh
+reasoning_effort = "high"
+preserve_thinking = true
+cache_prompt = true
+
+[protocols]
+openai_chat = true
+openai_responses = true
+anthropic_messages = true
+
+[telemetry]
+log_requests = true
+# Bounded in-memory response history ring for OpenAI Responses `previous_response_id` chaining
+response_store_cap = 64

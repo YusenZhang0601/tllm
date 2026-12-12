@@ -1,0 +1,14 @@
+[package]
+name = "qwen4-gateway"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-dependency tri-protocol (OpenAI Chat, OpenAI Responses, Anthropic Messages) companion gateway for qwen4-native"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = "symbols"
+panic = "abort"

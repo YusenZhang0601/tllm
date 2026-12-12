@@ -1,0 +1,1111 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-11T23:14:00+08:00",
+  "host": {
+    "os": "Microsoft Windows 11 Pro (Build 26100.2033)",
+    "motherboard": "ASUSTeK TUF GAMING B760M-PLUS WIFI II (Rev 1.xx)",
+    "bios": "1805 (2024-10-30)",
+    "power_plan": "Balanced (381b4222-f694-41f0-9685-ff5bb260df2e)",
+    "hags_HwSchMode": null,
+    "displays": [
+      {
+        "adapter": "NVIDIA GeForce RTX 4060",
+        "mode": "2560x1440 @ 199 Hz"
+      }
+    ],
+    "profile": "consumer-rtx4060-8gb-wddm"
+  },
+  "cpu": {
+    "model": "Intel(R) Core(TM) i5-14600KF",
+    "socket": "LGA1700",
+    "physical_cores": 14,
+    "logical_processors": 20,
+    "p_cores": 6,
+    "p_core_logical_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "p_core_physical_first_threads": [
+      0,
+      2,
+      4,
+      6,
+      8,
+      10
+    ],
+    "e_cores": 8,
+    "e_core_logical_ids": [
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "caches": {
+      "p_core_l1d_kib": 48,
+      "p_core_l1i_kib": 32,
+      "p_core_l2_kib": 2048,
+      "e_core_l1d_kib": 32,
+      "e_core_l1i_kib": 64,
+      "e_cluster_shared_l2_kib": 4096,
+      "e_clusters": 2,
+      "l3_shared_kib": 24576,
+      "cache_line_bytes": 64
+    },
+    "cpuid_flags": {
+      "sse42": true,
+      "avx": true,
+      "avx2": true,
+      "fma": true,
+      "f16c": true,
+      "bmi2": true,
+      "avx_vnni": true,
+      "avx512f": false
+    },
+    "compute_measured": [
+      {
+        "topology": "1T_P",
+        "threads": 1,
+        "fp32_avx2_fma_gflops_median": 127.36,
+        "fp32_avx2_fma_gflops_max": 127.63,
+        "int8_avx_vnni_gops_median": 490.13,
+        "int8_avx_vnni_gops_max": 497.31,
+        "fma_sink": 266.37,
+        "vnni_sink": -6112935936
+      },
+      {
+        "topology": "1T_E",
+        "threads": 1,
+        "fp32_avx2_fma_gflops_median": 60.36,
+        "fp32_avx2_fma_gflops_max": 62.01,
+        "int8_avx_vnni_gops_median": 122.05,
+        "int8_avx_vnni_gops_max": 124.08,
+        "fma_sink": 266.37,
+        "vnni_sink": -6112935936
+      },
+      {
+        "topology": "6T_P",
+        "threads": 6,
+        "fp32_avx2_fma_gflops_median": 608.14,
+        "fp32_avx2_fma_gflops_max": 684.28,
+        "int8_avx_vnni_gops_median": 2141.94,
+        "int8_avx_vnni_gops_max": 2309.12,
+        "fma_sink": 1598.24,
+        "vnni_sink": -36677615616
+      },
+      {
+        "topology": "8T_E",
+        "threads": 8,
+        "fp32_avx2_fma_gflops_median": 467.57,
+        "fp32_avx2_fma_gflops_max": 472.19,
+        "int8_avx_vnni_gops_median": 976.89,
+        "int8_avx_vnni_gops_max": 978.94,
+        "fma_sink": 2130.98,
+        "vnni_sink": -48903487488
+      },
+      {
+        "topology": "14T_6P8E",
+        "threads": 14,
+        "fp32_avx2_fma_gflops_median": 732.2,
+        "fp32_avx2_fma_gflops_max": 750.43,
+        "int8_avx_vnni_gops_median": 1630.61,
+        "int8_avx_vnni_gops_max": 1637.27,
+        "fma_sink": 3729.22,
+        "vnni_sink": -85581103104
+      },
+      {
+        "topology": "20T_ALL",
+        "threads": 20,
+        "fp32_avx2_fma_gflops_median": 985.03,
+        "fp32_avx2_fma_gflops_max": 1007.93,
+        "int8_avx_vnni_gops_median": 2208.24,
+        "int8_avx_vnni_gops_max": 2210.86,
+        "fma_sink": 5327.46,
+        "vnni_sink": -122258718720
+      }
+    ]
+  },
+  "memory": {
+    "dimms": [
+      {
+        "slot": "Controller0-DIMM1",
+        "manufacturer": "KingBank",
+        "type": "DDR5",
+        "smbios_type": 34,
+        "capacity_gib": 16,
+        "configured_mt_s": 6000,
+        "width_bits": 64
+      },
+      {
+        "slot": "Controller1-DIMM1",
+        "manufacturer": "KingBank",
+        "type": "DDR5",
+        "smbios_type": 34,
+        "capacity_gib": 16,
+        "configured_mt_s": 6000,
+        "width_bits": 64
+      }
+    ],
+    "channels": 2,
+    "total_installed_gib": 32.0,
+    "os_visible_total_bytes": 34138931200,
+    "os_visible_total_gib": 31.794,
+    "idle_baseline_2242": {
+      "used_gib": 14.426,
+      "avail_gib": 17.369,
+      "memory_load_pct": 45,
+      "notes": "Windows 11 desktop + WSL2 vmmemWSL (1.26 GiB WS / 3.55 GiB PM) + Edge/Chrome/Overlay"
+    },
+    "live_baseline_2313_post_bench": {
+      "avail_mib": 16801.9,
+      "avail_gib": 16.408
+    },
+    "safe_engine_ram_budget_gib": 13.5,
+    "safe_engine_ram_budget_note": "Leaves >=3.0 GiB OS Available RAM reserve per Gate 5.3 from ~16.4-17.4 GiB live available RAM",
+    "theoretical_peak_gbs": 96.0,
+    "working_set_mib": 1024,
+    "bandwidth_measured": [
+      {
+        "topology": "1T_P",
+        "threads": 1,
+        "seq_read_gbs_median": 25.99,
+        "seq_read_gbs_max": 27.01,
+        "seq_copy_normal_gbs_median": 25.17,
+        "seq_copy_nt_gbs_median": 35.8,
+        "seq_copy_nt_gbs_max": 36.32,
+        "checksum_hex": "0"
+      },
+      {
+        "topology": "1T_E",
+        "threads": 1,
+        "seq_read_gbs_median": 11.72,
+        "seq_read_gbs_max": 11.97,
+        "seq_copy_normal_gbs_median": 11.79,
+        "seq_copy_nt_gbs_median": 17.82,
+        "seq_copy_nt_gbs_max": 18.14,
+        "checksum_hex": "0"
+      },
+      {
+        "topology": "6T_P",
+        "threads": 6,
+        "seq_read_gbs_median": 60.74,
+        "seq_read_gbs_max": 74.85,
+        "seq_copy_normal_gbs_median": 67.44,
+        "seq_copy_nt_gbs_median": 56.98,
+        "seq_copy_nt_gbs_max": 71.45,
+        "checksum_hex": "0"
+      },
+      {
+        "topology": "12T_P_SMT",
+        "threads": 12,
+        "seq_read_gbs_median": 42.88,
+        "seq_read_gbs_max": 71.0,
+        "seq_copy_normal_gbs_median": 53.3,
+        "seq_copy_nt_gbs_median": 40.44,
+        "seq_copy_nt_gbs_max": 55.5,
+        "checksum_hex": "0"
+      },
+      {
+        "topology": "8T_E",
+        "threads": 8,
+        "seq_read_gbs_median": 59.57,
+        "seq_read_gbs_max": 63.57,
+        "seq_copy_normal_gbs_median": 45.78,
+        "seq_copy_nt_gbs_median": 65.16,
+        "seq_copy_nt_gbs_max": 67.36,
+        "checksum_hex": "0"
+      },
+      {
+        "topology": "14T_6P8E",
+        "threads": 14,
+        "seq_read_gbs_median": 65.97,
+        "seq_read_gbs_max": 76.88,
+        "seq_copy_normal_gbs_median": 54.86,
+        "seq_copy_nt_gbs_median": 74.13,
+        "seq_copy_nt_gbs_max": 74.51,
+        "checksum_hex": "0"
+      },
+      {
+        "topology": "20T_ALL",
+        "threads": 20,
+        "seq_read_gbs_median": 59.41,
+        "seq_read_gbs_max": 75.48,
+        "seq_copy_normal_gbs_median": 60.87,
+        "seq_copy_nt_gbs_median": 68.89,
+        "seq_copy_nt_gbs_max": 71.14,
+        "checksum_hex": "0"
+      }
+    ],
+    "bandwidth_note": "checksum_hex==0 in raw 6-rep XOR accumulator because 6 identical passes cancel (x^x=0); verified non-DCE via 1 GiB dirty VirtualAlloc and consistent 74-77 GB/s ceiling (77-80% of 96 GB/s DDR5-6000).",
+    "pointer_chase_latency_measured": [
+      {
+        "level": "16KiB_L1",
+        "bytes": 16384,
+        "core": "P_core_cpu0",
+        "hops": 50000000,
+        "latency_ns": 1.07,
+        "sink": 1312
+      },
+      {
+        "level": "16KiB_L1",
+        "bytes": 16384,
+        "core": "E_core_cpu12",
+        "hops": 50000000,
+        "latency_ns": 1.31,
+        "sink": 1312
+      },
+      {
+        "level": "512KiB_L2",
+        "bytes": 524288,
+        "core": "P_core_cpu0",
+        "hops": 20000000,
+        "latency_ns": 3.76,
+        "sink": 28184
+      },
+      {
+        "level": "512KiB_L2",
+        "bytes": 524288,
+        "core": "E_core_cpu12",
+        "hops": 20000000,
+        "latency_ns": 7.04,
+        "sink": 28184
+      },
+      {
+        "level": "4MiB_L3_in_STLB",
+        "bytes": 4194304,
+        "core": "P_core_cpu0",
+        "hops": 20000000,
+        "latency_ns": 16.23,
+        "sink": 343992,
+        "note": "Fits in 8 MiB 4KB-STLB & 24 MiB L3 (exceeds 2 MiB P-core L2)"
+      },
+      {
+        "level": "4MiB_L2_E_cluster",
+        "bytes": 4194304,
+        "core": "E_core_cpu12",
+        "hops": 20000000,
+        "latency_ns": 10.56,
+        "sink": 343992,
+        "note": "Fits inside 4 MiB E-core cluster shared L2"
+      },
+      {
+        "level": "12MiB_L3",
+        "bytes": 12582912,
+        "core": "P_core_cpu0",
+        "hops": 10000000,
+        "latency_ns": 81.36,
+        "sink": 768712,
+        "note": "Exceeds 8 MiB 4KB-STLB (2048 entries); includes dTLB page-walk latency + L3 hit"
+      },
+      {
+        "level": "12MiB_L3",
+        "bytes": 12582912,
+        "core": "E_core_cpu12",
+        "hops": 10000000,
+        "latency_ns": 82.28,
+        "sink": 768712,
+        "note": "Exceeds 8 MiB 4KB-STLB (2048 entries); includes dTLB page-walk latency + L3 hit"
+      },
+      {
+        "level": "512MiB_DDR5",
+        "bytes": 536870912,
+        "core": "P_core_cpu0",
+        "hops": 6000000,
+        "latency_ns": 94.75,
+        "sink": 22875408
+      },
+      {
+        "level": "512MiB_DDR5",
+        "bytes": 536870912,
+        "core": "E_core_cpu12",
+        "hops": 6000000,
+        "latency_ns": 96.06,
+        "sink": 22875408
+      }
+    ]
+  },
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 4060",
+    "architecture": "Ada Lovelace (AD107)",
+    "compute_capability": "8.9 (sm_89)",
+    "driver_version": "572.16",
+    "cuda_driver_version": "12.8 (12080)",
+    "driver_model": "WDDM",
+    "pci_bus_id": "00000000:01:00.0",
+    "sm_count": 24,
+    "cuda_cores": 3072,
+    "tensor_cores_gen4": 96,
+    "l2_cache_bytes": 25165824,
+    "l2_cache_mib": 24.0,
+    "shared_mem_per_block_bytes": 49152,
+    "shared_mem_per_block_optin_bytes": 101376,
+    "shared_mem_per_sm_bytes": 102400,
+    "registers_per_sm": 65536,
+    "max_blocks_per_sm": 24,
+    "async_engine_count": 1,
+    "resizable_bar_enabled": true,
+    "bar1_total_mib": 8192,
+    "memory_bus_width_bits": 128,
+    "memory_clock_p0_max_mhz": 8501,
+    "memory_clock_p2_cuda_mhz": 8250,
+    "vram_theoretical_p0_gbs": 272.032,
+    "vram_theoretical_p2_gbs": 264.0,
+    "vram_total_mib": 8188,
+    "vram_driver_reserved_mib": 231,
+    "vram_baseline_clean_desktop_2242": {
+      "used_mib": 1133,
+      "free_mib": 6825,
+      "safe_engine_budget_mib": 5800,
+      "notes": "Clean desktop (2560x1440@199Hz + Edge + Overlay). Leaves >=1024 MiB dedicated reserve (>Gate 5 768 MiB floor)."
+    },
+    "vram_baseline_with_user_game_2313": {
+      "used_mib": 2705,
+      "free_mib": 5253,
+      "safe_engine_budget_mib": 4200,
+      "active_user_app": "Steam + Necesse.exe observed running on desktop during 23:08-23:13 snapshots (untouched).",
+      "wddm_adapter_shared_mib": 198.3,
+      "notes": "If user game/3D desktop app is active, engine must dynamically cap VRAM allocation to leave >=1024 MiB dedicated free (and <=64 MiB process WDDM shared GPU memory)."
+    },
+    "power_limit_w": {
+      "min": 90.0,
+      "default": 115.0,
+      "max": 115.0
+    },
+    "nvml_power_usage_api": {
+      "nvmlDeviceGetPowerUsage_rc": 3,
+      "nvmlDeviceGetFieldValues_POWER_INSTANT_rc": 3,
+      "supported": false,
+      "note": "NVML_ERROR_NOT_SUPPORTED (rc=3) on RTX 4060 WDDM driver 572.16 at both idle and 100% TDP load; power-cap status IS accurately reported via throttle bitmask 0x04 (sw_power_cap)."
+    },
+    "vram_bandwidth_measured": [
+      {
+        "size_mib": 4,
+        "regime": "L2_resident",
+        "read_gbs_median": 522.2,
+        "read_gbs_p95": 585.14,
+        "write_gbs_median": 461.52,
+        "write_gbs_p95": 512.0,
+        "copy_gbs_median": 757.64,
+        "copy_gbs_p95": 819.2,
+        "mem_clk_mhz": 8250,
+        "checksum_sink": 129761280.0
+      },
+      {
+        "size_mib": 8,
+        "regime": "L2_resident",
+        "read_gbs_median": 689.85,
+        "read_gbs_p95": 744.73,
+        "write_gbs_median": 585.14,
+        "write_gbs_p95": 586.45,
+        "copy_gbs_median": 963.76,
+        "copy_gbs_p95": 978.15,
+        "mem_clk_mhz": 8250,
+        "checksum_sink": 318504960.0
+      },
+      {
+        "size_mib": 16,
+        "regime": "L2_resident",
+        "read_gbs_median": 856.68,
+        "read_gbs_p95": 910.22,
+        "write_gbs_median": 606.81,
+        "write_gbs_p95": 614.64,
+        "copy_gbs_median": 280.07,
+        "copy_gbs_p95": 285.79,
+        "mem_clk_mhz": 8250,
+        "checksum_sink": 637009920.0
+      },
+      {
+        "size_mib": 32,
+        "regime": "transition",
+        "read_gbs_median": 248.24,
+        "read_gbs_p95": 251.82,
+        "write_gbs_median": 242.73,
+        "write_gbs_p95": 254.2,
+        "copy_gbs_median": 240.97,
+        "copy_gbs_p95": 247.74,
+        "mem_clk_mhz": 8250,
+        "checksum_sink": 1274019840.0
+      },
+      {
+        "size_mib": 64,
+        "regime": "transition",
+        "read_gbs_median": 254.02,
+        "read_gbs_p95": 255.0,
+        "write_gbs_median": 236.81,
+        "write_gbs_p95": 256.85,
+        "copy_gbs_median": 241.38,
+        "copy_gbs_p95": 248.71,
+        "mem_clk_mhz": 8250,
+        "checksum_sink": 1698693120.0
+      },
+      {
+        "size_mib": 128,
+        "regime": "VRAM_exceeds_L2",
+        "read_gbs_median": 255.11,
+        "read_gbs_p95": 256.56,
+        "write_gbs_median": 229.95,
+        "write_gbs_p95": 254.17,
+        "copy_gbs_median": 239.4,
+        "copy_gbs_p95": 247.79,
+        "mem_clk_mhz": 8250,
+        "checksum_sink": 3397386240.0
+      },
+      {
+        "size_mib": 256,
+        "regime": "VRAM_exceeds_L2",
+        "read_gbs_median": 251.58,
+        "read_gbs_p95": 257.0,
+        "write_gbs_median": 225.79,
+        "write_gbs_p95": 255.25,
+        "copy_gbs_median": 164.61,
+        "copy_gbs_p95": 244.41,
+        "mem_clk_mhz": 8250,
+        "checksum_sink": 6794772480.0
+      },
+      {
+        "size_mib": 512,
+        "regime": "VRAM_exceeds_L2",
+        "read_gbs_median": 168.5,
+        "read_gbs_p95": 256.13,
+        "write_gbs_median": 164.32,
+        "write_gbs_p95": 247.07,
+        "copy_gbs_median": null,
+        "copy_gbs_p95": null,
+        "mem_clk_mhz": 8250,
+        "checksum_sink": 13589544960.0
+      }
+    ],
+    "vram_bandwidth_p2_verification": {
+      "mem_clk_mhz": 8250,
+      "read_256mib_p50_gbs": 254.8,
+      "read_256mib_p95_gbs": 257.0,
+      "write_256mib_p50_gbs": 229.15,
+      "write_256mib_p95_gbs": 253.52,
+      "read_512mib_p50_gbs": 168.04,
+      "read_512mib_p95_gbs": 256.02,
+      "copy_256mib_512mib_footprint_p50_gbs": 161.82,
+      "copy_256mib_512mib_footprint_p95_gbs": 244.11,
+      "pct_of_p2_ceiling_read_p95": 97.35,
+      "pct_of_p0_ceiling_read_p95": 94.47,
+      "wddm_preemption_note": "At >=512 MiB footprint (>=2.0 ms/kernel), concurrent 200Hz DWM + user Necesse.exe frame presents preempt ~50% of kernels (dropping p50 to ~168 GB/s while unpreempted p95 remains 256.02 GB/s). At 128-256 MiB (0.5-1.0 ms/kernel), median sustained read hits 254.8-255.1 GB/s (96.6% of P2 264.0 GB/s)."
+    },
+    "pcie": {
+      "active_link_gen": 4,
+      "active_link_width": 8,
+      "max_link_gen": 4,
+      "max_link_width": 8,
+      "host_root_max_gen": 5,
+      "unidirectional_theoretical_gbs": 15.754,
+      "zero_copy_read_128mib_gbs": 9.36,
+      "transfers_measured": [
+        {
+          "bytes": 4096,
+          "pinned_h2d_gbs": 0.661,
+          "pinned_h2d_us_p50": 6.2,
+          "pinned_d2h_gbs": 0.671,
+          "pinned_d2h_us_p50": 6.1,
+          "pinned_bidir_agg_gbs": 0.645,
+          "pageable_h2d_gbs": 0.525,
+          "pageable_d2h_gbs": 0.671
+        },
+        {
+          "bytes": 16384,
+          "pinned_h2d_gbs": 1.388,
+          "pinned_h2d_us_p50": 11.8,
+          "pinned_d2h_gbs": 1.412,
+          "pinned_d2h_us_p50": 11.6,
+          "pinned_bidir_agg_gbs": 2.392,
+          "pageable_h2d_gbs": 1.841,
+          "pageable_d2h_gbs": 1.3
+        },
+        {
+          "bytes": 65536,
+          "pinned_h2d_gbs": 3.996,
+          "pinned_h2d_us_p50": 16.4,
+          "pinned_d2h_gbs": 4.398,
+          "pinned_d2h_us_p50": 14.9,
+          "pinned_bidir_agg_gbs": 5.904,
+          "pageable_h2d_gbs": 4.489,
+          "pageable_d2h_gbs": 3.121
+        },
+        {
+          "bytes": 262144,
+          "pinned_h2d_gbs": 8.244,
+          "pinned_h2d_us_p50": 31.8,
+          "pinned_d2h_gbs": 8.738,
+          "pinned_d2h_us_p50": 30.0,
+          "pinned_bidir_agg_gbs": 9.874,
+          "pageable_h2d_gbs": 7.047,
+          "pageable_d2h_gbs": 5.578
+        },
+        {
+          "bytes": 1048576,
+          "pinned_h2d_gbs": 11.239,
+          "pinned_h2d_us_p50": 93.3,
+          "pinned_d2h_gbs": 11.599,
+          "pinned_d2h_us_p50": 90.6,
+          "pinned_bidir_agg_gbs": 11.875,
+          "pageable_h2d_gbs": 8.76,
+          "pageable_d2h_gbs": 6.876
+        },
+        {
+          "bytes": 4194304,
+          "pinned_h2d_gbs": 12.049,
+          "pinned_h2d_us_p50": 353.5,
+          "pinned_d2h_gbs": 12.343,
+          "pinned_d2h_us_p50": 340.2,
+          "pinned_bidir_agg_gbs": 12.522,
+          "pageable_h2d_gbs": 9.97,
+          "pageable_d2h_gbs": 7.382
+        },
+        {
+          "bytes": 16777216,
+          "pinned_h2d_gbs": 12.314,
+          "pinned_h2d_us_p50": 1364.3,
+          "pinned_d2h_gbs": 12.91,
+          "pinned_d2h_us_p50": 1299.8,
+          "pinned_bidir_agg_gbs": 12.585,
+          "pageable_h2d_gbs": 11.49,
+          "pageable_d2h_gbs": 11.901
+        },
+        {
+          "bytes": 67108864,
+          "pinned_h2d_gbs": 12.168,
+          "pinned_h2d_us_p50": 5527.8,
+          "pinned_d2h_gbs": 12.963,
+          "pinned_d2h_us_p50": 5177.5,
+          "pinned_bidir_agg_gbs": 12.582,
+          "pageable_h2d_gbs": 11.387,
+          "pageable_d2h_gbs": 12.394
+        },
+        {
+          "bytes": 134217728,
+          "pinned_h2d_gbs": 12.188,
+          "pinned_h2d_us_p50": 11035.7,
+          "pinned_d2h_gbs": 12.972,
+          "pinned_d2h_us_p50": 10349.9,
+          "pinned_bidir_agg_gbs": 12.581,
+          "pageable_h2d_gbs": 11.01,
+          "pageable_d2h_gbs": 12.229
+        },
+        {
+          "bytes": 268435456,
+          "pinned_h2d_gbs": 12.184,
+          "pinned_h2d_us_p50": 22050.5,
+          "pinned_d2h_gbs": 12.988,
+          "pinned_d2h_us_p50": 20670.7,
+          "pinned_bidir_agg_gbs": 12.604,
+          "pageable_h2d_gbs": 11.049,
+          "pageable_d2h_gbs": 12.408
+        }
+      ],
+      "single_copy_engine_note": "ASYNC_ENGINE_COUNT=1 on AD107 + WDDM -> dual-stream bidirectional aggregate saturates at 12.60 GB/s (no full-duplex 2x gain over unidirectional 12.18 H2D / 12.99 D2H)."
+    },
+    "wddm_launch_sync": {
+      "async_1000_submit_us_per_kernel_p50": 7.115,
+      "async_1000_total_us_per_kernel_p50": 7.118,
+      "stream_sync_us": {
+        "p50": 5.3,
+        "mean": 12.52,
+        "p95": 20.8,
+        "p99": 35.9
+      },
+      "event_sync_us": {
+        "p50": 13.5,
+        "mean": 21.08,
+        "p95": 25.3,
+        "p99": 73.0
+      },
+      "cuda_graph_1node_sync_us": {
+        "p50": 9.7,
+        "p95": 20.0,
+        "p99": 29.8
+      },
+      "cuda_graph_100node_sync_us": {
+        "p50": 72.9,
+        "p95": 100.3
+      },
+      "cuda_graph_per_node_us": 0.638,
+      "host_pinned_flag_launch_poll_us": {
+        "p50": 7.0,
+        "p95": 22.8,
+        "p99": 38.2
+      },
+      "resident_doorbell_roundtrip_us": {
+        "p50": 2.2,
+        "p95": 2.4,
+        "p99": 2.5
+      }
+    },
+    "compute_measured": [
+      {
+        "mode": "FP32_CUDA_FMA",
+        "supported": true,
+        "tflops_or_tops_median": 11.97,
+        "tflops_or_tops_max": 12.59,
+        "sm_clk_mhz_median": 2760,
+        "temp_c": 57,
+        "throttle_hex": "0x0",
+        "theoretical_at_measured_clk": 16.96,
+        "efficiency_pct_of_measured_clk": 74.2
+      },
+      {
+        "mode": "FP16_TC_FP32ACC",
+        "supported": true,
+        "tflops_or_tops_median": 27.02,
+        "tflops_or_tops_max": 27.25,
+        "sm_clk_mhz_median": 2760,
+        "temp_c": 57,
+        "throttle_hex": "0x4",
+        "theoretical_at_measured_clk": 33.91,
+        "efficiency_pct_of_measured_clk": 80.4
+      },
+      {
+        "mode": "FP16_TC_FP16ACC",
+        "supported": true,
+        "tflops_or_tops_median": 50.57,
+        "tflops_or_tops_max": 52.99,
+        "sm_clk_mhz_median": 2760,
+        "temp_c": 55,
+        "throttle_hex": "0x4",
+        "theoretical_at_measured_clk": 67.83,
+        "efficiency_pct_of_measured_clk": 78.1
+      },
+      {
+        "mode": "BF16_TC_FP32ACC",
+        "supported": true,
+        "tflops_or_tops_median": 27.09,
+        "tflops_or_tops_max": 27.27,
+        "sm_clk_mhz_median": 2760,
+        "temp_c": 55,
+        "throttle_hex": "0x4",
+        "theoretical_at_measured_clk": 33.91,
+        "efficiency_pct_of_measured_clk": 80.4
+      },
+      {
+        "mode": "INT8_TC_S32ACC",
+        "supported": true,
+        "tflops_or_tops_median": 102.99,
+        "tflops_or_tops_max": 107.75,
+        "sm_clk_mhz_median": 2760,
+        "temp_c": 54,
+        "throttle_hex": "0x4",
+        "theoretical_at_measured_clk": 135.66,
+        "efficiency_pct_of_measured_clk": 79.4
+      },
+      {
+        "mode": "FP8_E4M3_TC_FP32ACC",
+        "supported": true,
+        "tflops_or_tops_median": 53.02,
+        "tflops_or_tops_max": 53.13,
+        "sm_clk_mhz_median": 2625,
+        "mem_clk_mhz": 8250,
+        "temp_c": 43,
+        "throttle_hex": "0x0",
+        "theoretical_at_measured_clk": 64.51,
+        "efficiency_pct_of_measured_clk": 82.4,
+        "notes": "JIT-compiled via PTX ISA 8.7 on native Windows Driver 572.16 (CUDA 12.8)"
+      },
+      {
+        "mode": "FP8_E4M3_TC_FP16ACC",
+        "supported": true,
+        "tflops_or_tops_median": 103.04,
+        "tflops_or_tops_max": 105.06,
+        "sm_clk_mhz_median": 2775,
+        "mem_clk_mhz": 8250,
+        "temp_c": 45,
+        "throttle_hex": "0x0",
+        "theoretical_at_measured_clk": 136.4,
+        "efficiency_pct_of_measured_clk": 77.0,
+        "notes": "JIT-compiled via PTX ISA 8.7 on native Windows Driver 572.16 (CUDA 12.8)"
+      }
+    ],
+    "thermal_envelope": {
+      "idle_temp_c": {
+        "min": 39,
+        "typical": 48,
+        "zero_rpm_idle_max": 51
+      },
+      "mixed_45s_burn": {
+        "samples": 413,
+        "steady_30_45s_temp_mean_c": 51.56,
+        "steady_sm_clk_mhz": 2760.0,
+        "steady_fan_pct": 30.0,
+        "thermal_throttle_hits": 0
+      },
+      "tdp_100pct_60s_burn": {
+        "total_samples": 553,
+        "steady_window_s": "45-60",
+        "steady_samples": 139,
+        "peak_temp_c": 48.0,
+        "steady_temp_mean_c": 47.95,
+        "steady_temp_min_c": 47.0,
+        "steady_temp_max_c": 48.0,
+        "steady_sm_clk_mean_mhz": 2753.5,
+        "steady_mem_clk_mean_mhz": 8250.0,
+        "steady_fan_mean_pct": 30.0,
+        "steady_gpu_util_mean_pct": 100.0,
+        "steady_vram_free_min_mib": 4379.5,
+        "sw_power_cap_hits": 139,
+        "thermal_throttle_hits_all_60s": 0,
+        "steady_throttle_mask_or": "0x4"
+      },
+      "recommended_same_thermal_band": {
+        "T_steady_c": 50.0,
+        "allowed_band_c": [
+          45.0,
+          55.0
+        ],
+        "max_delta_t_c": 5.0,
+        "warmup_recommendation": "Run 5-10s active GPU warmup so fan transitions out of 0% zero-RPM hysteresis; sustained 115W TDP holds 48-52 C @ 30% fan with 0 thermal throttling (0x20|0x40 == 0)."
+      }
+    }
+  },
+  "storage_nvme": {
+    "physical_disk": {
+      "model": "KINGSTON SKC3000D2048G",
+      "controller_pci_id": "PCI\\VEN_2646&DEV_5013&SUBSYS_50132646&REV_01 (Phison E18)",
+      "firmware": "EIFK31.7",
+      "health": "Healthy",
+      "size_bytes": 2048408248320,
+      "pcie_link_cur": "Gen4 x4",
+      "pcie_link_max": "Gen4 x4",
+      "pcie_theoretical_gbs": 7.877
+    },
+    "partitions": [
+      {
+        "drive": "C:",
+        "label": "",
+        "size_gib": 387.739,
+        "free_gib": 172.365
+      },
+      {
+        "drive": "D:",
+        "label": "本地磁盘",
+        "size_gib": 808.639,
+        "free_gib": 492.166,
+        "note": "Contains protected <PROTECTED_BACKUP>"
+      },
+      {
+        "drive": "E:",
+        "label": "游戏",
+        "size_gib": 710.546,
+        "free_gib": 589.83,
+        "note": "Selected qwen4-engine root; 589.83 GiB free AFTER staging 53.46 GiB model+N-gram"
+      }
+    ],
+    "target_file": "./models\\weights\\ngram\\Qwen4-35B-A3B-ngram-BF16.gguf",
+    "target_file_bytes": 40960917696,
+    "direct_io_flags": "FILE_FLAG_NO_BUFFERING | FILE_FLAG_OVERLAPPED | FILE_FLAG_RANDOM_ACCESS (IOCP)",
+    "direct_io_random_measured": [
+      {
+        "block_bytes": 4096,
+        "qd": 1,
+        "ops": 3000,
+        "iops": 20373.4,
+        "mb_s": 83.45,
+        "lat_us_mean": 48.96,
+        "lat_us_p50": 46.2,
+        "lat_us_p95": 59.5,
+        "lat_us_p99": 105.2,
+        "checksum_hex": "8ff38bf28f95805a"
+      },
+      {
+        "block_bytes": 4096,
+        "qd": 4,
+        "ops": 5000,
+        "iops": 76440.3,
+        "mb_s": 313.1,
+        "lat_us_mean": 52.18,
+        "lat_us_p50": 50.0,
+        "lat_us_p95": 65.8,
+        "lat_us_p99": 95.8,
+        "checksum_hex": "75a8b3305500ff3"
+      },
+      {
+        "block_bytes": 4096,
+        "qd": 16,
+        "ops": 10000,
+        "iops": 199655.8,
+        "mb_s": 817.79,
+        "lat_us_mean": 79.83,
+        "lat_us_p50": 77.1,
+        "lat_us_p95": 104.3,
+        "lat_us_p99": 146.6,
+        "checksum_hex": "8a5d025c0ac7058e"
+      },
+      {
+        "block_bytes": 4096,
+        "qd": 64,
+        "ops": 10000,
+        "iops": 198663.0,
+        "mb_s": 813.72,
+        "lat_us_mean": 320.85,
+        "lat_us_p50": 314.0,
+        "lat_us_p95": 366.4,
+        "lat_us_p99": 529.5,
+        "checksum_hex": "8b6208ec8dd187b7"
+      },
+      {
+        "block_bytes": 8192,
+        "qd": 1,
+        "ops": 3000,
+        "iops": 17674.4,
+        "mb_s": 144.79,
+        "lat_us_mean": 56.46,
+        "lat_us_p50": 51.8,
+        "lat_us_p95": 73.8,
+        "lat_us_p99": 125.4,
+        "checksum_hex": "80c681bb832c82fd"
+      },
+      {
+        "block_bytes": 8192,
+        "qd": 4,
+        "ops": 5000,
+        "iops": 67903.3,
+        "mb_s": 556.26,
+        "lat_us_mean": 58.76,
+        "lat_us_p50": 54.2,
+        "lat_us_p95": 81.5,
+        "lat_us_p99": 136.1,
+        "checksum_hex": "8d5081ba89e00812"
+      },
+      {
+        "block_bytes": 8192,
+        "qd": 16,
+        "ops": 10000,
+        "iops": 172533.7,
+        "mb_s": 1413.4,
+        "lat_us_mean": 92.47,
+        "lat_us_p50": 79.6,
+        "lat_us_p95": 156.6,
+        "lat_us_p99": 341.0,
+        "checksum_hex": "54405b2853d87f0"
+      },
+      {
+        "block_bytes": 8192,
+        "qd": 64,
+        "ops": 10000,
+        "iops": 164352.9,
+        "mb_s": 1346.38,
+        "lat_us_mean": 382.15,
+        "lat_us_p50": 321.6,
+        "lat_us_p95": 640.6,
+        "lat_us_p99": 1806.2,
+        "checksum_hex": "8db90e6306e7064e"
+      },
+      {
+        "block_bytes": 16384,
+        "qd": 1,
+        "ops": 3000,
+        "iops": 13750.8,
+        "mb_s": 225.29,
+        "lat_us_mean": 72.6,
+        "lat_us_p50": 67.4,
+        "lat_us_p95": 94.3,
+        "lat_us_p99": 154.2,
+        "checksum_hex": "7ea828486dd8393"
+      },
+      {
+        "block_bytes": 16384,
+        "qd": 4,
+        "ops": 5000,
+        "iops": 53828.3,
+        "mb_s": 881.92,
+        "lat_us_mean": 74.13,
+        "lat_us_p50": 68.8,
+        "lat_us_p95": 105.9,
+        "lat_us_p99": 146.1,
+        "checksum_hex": "85f40d3e81070d17"
+      },
+      {
+        "block_bytes": 16384,
+        "qd": 16,
+        "ops": 10000,
+        "iops": 148176.2,
+        "mb_s": 2427.72,
+        "lat_us_mean": 107.68,
+        "lat_us_p50": 92.6,
+        "lat_us_p95": 170.9,
+        "lat_us_p99": 417.8,
+        "checksum_hex": "829d8c3d87b788bb"
+      },
+      {
+        "block_bytes": 16384,
+        "qd": 64,
+        "ops": 10000,
+        "iops": 132077.2,
+        "mb_s": 2163.95,
+        "lat_us_mean": 482.23,
+        "lat_us_p50": 359.5,
+        "lat_us_p95": 1062.4,
+        "lat_us_p99": 1547.9,
+        "checksum_hex": "530854c8c2589e6"
+      },
+      {
+        "block_bytes": 32768,
+        "qd": 1,
+        "ops": 3000,
+        "iops": 12089.5,
+        "mb_s": 396.15,
+        "lat_us_mean": 82.6,
+        "lat_us_p50": 80.1,
+        "lat_us_p95": 100.9,
+        "lat_us_p99": 163.5,
+        "checksum_hex": "87a1875c86fe8f95"
+      },
+      {
+        "block_bytes": 32768,
+        "qd": 4,
+        "ops": 5000,
+        "iops": 44654.2,
+        "mb_s": 1463.23,
+        "lat_us_mean": 89.41,
+        "lat_us_p50": 82.9,
+        "lat_us_p95": 126.9,
+        "lat_us_p99": 202.4,
+        "checksum_hex": "433055d80c90145"
+      },
+      {
+        "block_bytes": 32768,
+        "qd": 16,
+        "ops": 10000,
+        "iops": 117565.3,
+        "mb_s": 3852.38,
+        "lat_us_mean": 135.8,
+        "lat_us_p50": 115.4,
+        "lat_us_p95": 214.0,
+        "lat_us_p99": 826.8,
+        "checksum_hex": "f418eff0bc204b4"
+      },
+      {
+        "block_bytes": 32768,
+        "qd": 64,
+        "ops": 10000,
+        "iops": 173633.1,
+        "mb_s": 5689.61,
+        "lat_us_mean": 366.4,
+        "lat_us_p50": 345.7,
+        "lat_us_p95": 511.1,
+        "lat_us_p99": 630.2,
+        "checksum_hex": "88b08df07620073"
+      },
+      {
+        "block_bytes": 65536,
+        "qd": 1,
+        "ops": 3000,
+        "iops": 9354.6,
+        "mb_s": 613.06,
+        "lat_us_mean": 106.77,
+        "lat_us_p50": 104.7,
+        "lat_us_p95": 141.8,
+        "lat_us_p99": 193.0,
+        "checksum_hex": "208071105e48f98"
+      },
+      {
+        "block_bytes": 65536,
+        "qd": 4,
+        "ops": 5000,
+        "iops": 35407.7,
+        "mb_s": 2320.48,
+        "lat_us_mean": 112.82,
+        "lat_us_p50": 106.1,
+        "lat_us_p95": 161.9,
+        "lat_us_p99": 234.7,
+        "checksum_hex": "6b004498c7882ee"
+      },
+      {
+        "block_bytes": 65536,
+        "qd": 16,
+        "ops": 10000,
+        "iops": 83755.9,
+        "mb_s": 5489.03,
+        "lat_us_mean": 190.66,
+        "lat_us_p50": 163.9,
+        "lat_us_p95": 340.9,
+        "lat_us_p99": 791.0,
+        "checksum_hex": "c3a83ce885b8cbd"
+      },
+      {
+        "block_bytes": 65536,
+        "qd": 64,
+        "ops": 10000,
+        "iops": 95916.5,
+        "mb_s": 6285.98,
+        "lat_us_mean": 661.77,
+        "lat_us_p50": 650.7,
+        "lat_us_p95": 1191.5,
+        "lat_us_p99": 1671.7,
+        "checksum_hex": "8a6d8d788f7187b9"
+      }
+    ],
+    "direct_io_sequential_measured": [
+      {
+        "block_bytes": 1048576,
+        "qd": 1,
+        "total_bytes": 4294967296,
+        "gb_s": 4.154,
+        "checksum_hex": "b8303faaffa4780b"
+      },
+      {
+        "block_bytes": 1048576,
+        "qd": 8,
+        "total_bytes": 4294967296,
+        "gb_s": 7.035,
+        "checksum_hex": "88a581d904ac82d9"
+      },
+      {
+        "block_bytes": 4194304,
+        "qd": 1,
+        "total_bytes": 4294967296,
+        "gb_s": 5.481,
+        "checksum_hex": "8440873c061881c6"
+      },
+      {
+        "block_bytes": 4194304,
+        "qd": 8,
+        "total_bytes": 4294967296,
+        "gb_s": 6.995,
+        "checksum_hex": "872501f103de079d"
+      }
+    ],
+    "cold_mmap_page_fault_measured": {
+      "method": "1 GiB non-sparse file written with FILE_FLAG_NO_BUFFERING|WRITE_THROUGH (0 Standby cache), 512 KiB strided random 4 KiB first-touch",
+      "probes": 1500,
+      "verified_not_in_working_set": 1500,
+      "cold_fault_us": {
+        "mean": 116.06,
+        "p50": 112.3,
+        "p95": 152.2,
+        "p99": 212.0
+      },
+      "warm_ram_hit_us": {
+        "mean": 0.2059,
+        "p50": 0.2,
+        "p95": 0.3
+      },
+      "checksum_match": true
+    }
+  },
+  "gate1_anti_hallucination_self_checks": {
+    "vram_exceeds_l2_below_1_02x_ceiling": true,
+    "ddr5_below_theoretical_96gbs": true,
+    "pcie_unidir_below_gen4_x8_ceiling": true,
+    "nvme_4k_qd1_p50_ge_10us": true,
+    "nvme_seq_below_pcie4_x4_ceiling": true,
+    "staging_free_space_ge_120gib": true
+  }
+}

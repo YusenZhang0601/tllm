@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "study_id": "2026-12_ada-sm89-8gb-qwen4-35b",
+  "certified_date": "2026-12-12",
+  "red_team_verdict": "APPROVE",
+  "hardware": {
+    "gpu": "NVIDIA GeForce RTX 4060 8 GiB Ada (sm_89)",
+    "driver_mode": "Windows 11 WDDM 572.16",
+    "vram_sustained_gb_s": 255.1,
+    "cpu": "Intel Core i5-14600KF (6P+8E, 14C/20T)",
+    "ram_gib": 32,
+    "rss_hard_cap_gib": 13.5,
+    "pcie": "PCIe 4.0 x8 (12.60 GB/s single DMA)",
+    "nvme_seq_direct_io_gb_s": 7.035
+  },
+  "model": {
+    "name": "Qwen4-35B-A3B",
+    "quant": "GSQ-RCO-IQ3_XXS (15.54 GB)",
+    "external_ngram": "40.96 GB BF16 (Win32 Direct-IO)",
+    "speculative_head": "Official MTP"
+  },
+  "baseline": {
+    "engine": "llama.cpp",
+    "release_tag": "b13171"
+  },
+  "precision_gates": {
+    "aa_max_abs": 0.0,
+    "vs_exact_fp32_kl": 6.242e-10,
+    "vs_exact_fp32_cos": 0.999999999788,
+    "prose_ppl_delta_vs_llama_q8_1_pct": -23.73,
+    "ngram_anti_bypass_rings_passed": "4/4",
+    "ngram_canary_single_row_kl": 0.04527,
+    "mtp_greedy_exact_match": "27/27 + 2/2 (100.00% BIT-EXACT)",
+    "sass_stack_frame_bytes": 0,
+    "sass_register_spills": 0,
+    "sass_constant_lut_ldc_count": 0
+  },
+  "same_denominator_benchmarks": [
+    {
+      "id": "decode_5domain_mtp_off",
+      "profile": "Clean 5800M, --expert-prior none",
+      "native_pred_core_tok_s": 51.40,
+      "native_e2e_tok_s": 47.93,
+      "baseline_pred_core_tok_s": 31.62,
+      "baseline_e2e_tok_s": 28.86,
+      "core_speedup_x": 1.63,
+      "e2e_speedup_x": 1.66
+    },
+    {
+      "id": "decode_5domain_mtp_on_d3_k32k",
+      "profile": "Clean 5800M, d3 K=32K, --expert-prior none",
+      "native_pred_core_tok_s": 73.04,
+      "native_e2e_tok_s": 66.39,
+      "baseline_pred_core_tok_s": 42.23,
+      "baseline_e2e_tok_s": 37.51,
+      "core_speedup_x": 1.73,
+      "e2e_speedup_x": 1.77,
+      "thermal_delta_c": 0.07,
+      "math_domain_pred_core_tok_s": 86.34,
+      "math_domain_e2e_tok_s": 77.36,
+      "math_core_speedup_x": 2.04,
+      "math_e2e_speedup_x": 2.06
+    },
+    {
+      "id": "decode_gaming_4500m_mtp_on",
+      "profile": "Gaming 4500M cap, d2 K=32K, --expert-prior none",
+      "native_pred_core_tok_s": 62.44,
+      "native_e2e_tok_s": 57.30,
+      "baseline_pred_core_tok_s": 42.23,
+      "baseline_e2e_tok_s": 37.51,
+      "core_speedup_x": 1.48,
+      "e2e_speedup_x": 1.53,
+      "thermal_delta_c": 0.02,
+      "vram_min_free_mib": 2312.2
+    },
+    {
+      "id": "concurrency_2way_e2e",
+      "profile": "Clean 5800M 2-way aggregate",
+      "native_mtp_off_e2e_tok_s": 57.55,
+      "native_mtp_on_e2e_tok_s": 59.99,
+      "native_redteam_fast_e2e_tok_s": 62.74,
+      "baseline_e2e_tok_s": 33.78,
+      "speedup_range_x": [1.70, 1.86],
+      "max_closure_err_pct": 0.23
+    },
+    {
+      "id": "cold_32k_prefill",
+      "native_default_fp32_tok_s": 483.84,
+      "native_optin_split_bf16_tok_s": 687.42,
+      "native_optin_selective_bf16_le512k_tok_s": 873.48,
+      "baseline_tok_s": 395.9,
+      "speedup_x": {
+        "fp32_default": 1.22,
+        "split_bf16_optin": 1.74,
+        "selective_bf16_le512k_optin": 2.21
+      }
+    },
+    {
+      "id": "niah_1m_exact_fp16",
+      "context_tokens": 1047451,
+      "needles_recovered": "5/5",
+      "accuracy_pct": 100.0,
+      "baseline_max_ctx_tokens": 65536,
+      "ctx_extension_x": 16.0,
+      "prefill_tok_s": 109.32,
+      "decode_pred_tok_s": 15.57,
+      "rss_gib": 12.606,
+      "vram_free_mib": 1186.66,
+      "wddm_shared_delta_mib": 0.0,
+      "wddm_pdh_samples": 96259,
+      "direct_io_ngram_read_gb": 4.697,
+      "wall_closure_err_pct": 0.0008
+    },
+    {
+      "id": "live_agent_18_4k_multiturn_rust_gateway",
+      "gateway_binary_kib": 603.5,
+      "gateway_external_crates": 0,
+      "gateway_rss_mib": 4.86,
+      "cold_prefill_tok_s": 727.0,
+      "warm_prefix_cache_hit_pct": 99.9,
+      "warm_ttft_ms": 475,
+      "warm_decode_tok_s": 53.5,
+      "warm_mtp_accept_pct": 80.0
+    }
+  ],
+  "falsified_ideas": [
+    {"id": "F-01", "name": "cpu_low_bit_activations_vnni_i16", "measured_failure": "KL=1.59e-2, -8.8% slower"},
+    {"id": "F-02", "name": "spin_all_20_logical_threads", "measured_failure": "10x starvation collapse"},
+    {"id": "F-03", "name": "constant_memory_per_lane_quant_lut", "measured_failure": "LDC c[0x3] 32-way serialization"},
+    {"id": "F-04", "name": "smem_double_buffer_and_4q_8q_sparse", "measured_failure": "+8s spill / 272B stack / ~1500 block union"},
+    {"id": "F-05", "name": "selective_bf16_at_1m_gdn_recurrence", "measured_failure": "0/5 NIAH collapse at 1M (fp32 restores 5/5)"},
+    {"id": "F-06", "name": "static_test_domain_expert_prior_q4ep", "measured_failure": "unseen hold-out overfitting"},
+    {"id": "F-07", "name": "os_mmap_40gb_table_and_pure_core_ratio", "measured_failure": "112us standby faults / inflated 1.97x ratio"}
+  ]
+}
