@@ -1,52 +1,45 @@
-# Study 01: Pushing `Qwen4-35B-A3B` + `40.96 GB` N-gram + `1M` Exact FP16 Context to Silicon Limits on an 8 GiB RTX 4060 (WDDM)
+# Study 01: `Qwen4-35B-A3B` + `40.96 GB` N-gram + `1M` FP16 Context on an 8 GB RTX 4060
 
 - **Date**: December 11–12, 2026
-- **Status**: `final_certified` (`WAVE6_FINAL_AUDIT: [APPROVE]`)
-- **Testbed**: Single consumer desktop — NVIDIA RTX 4060 `8 GiB` Ada (`sm_89`, WDDM `572.16`), Intel Core i5-14600KF (`6P+8E`, 14C/20T), `32 GiB` DDR5-6000, PCIe 4.0×8 (`12.60 GB/s` single DMA), `2 TB` PCIe 4.0 NVMe (`7.04 GB/s` Direct-IO), Windows 11.
-- **Target Model**: `Qwen4-35B-A3B` (`GSQ-RCO-IQ3_XXS` `15.54 GB` + lossless `40.96 GB` BF16 external N-gram table + official MTP speculative head).
-- **Reference Baseline**: Official `llama.cpp b13171` (same weights, same 5-domain prompts, same-denominator metrics, same thermal band `|ΔT| <= 1.61 °C`).
+- **Hardware**: NVIDIA RTX 4060 `8 GB` Ada (`sm_89`, Win11 WDDM `572.16`), Intel Core i5-14600KF (`6P+8E`, 14C/20T), `32 GB` DDR5-6000, PCIe 4.0×8 (`12.60 GB/s` single DMA), `2 TB` PCIe 4.0 NVMe (`7.04 GB/s` Direct-IO).
+- **Model**: `Qwen4-35B-A3B` (`GSQ-RCO-IQ3_XXS` `15.54 GB` + `40.96 GB` external BF16 N-gram table + official MTP head).
+- **Baseline**: `llama.cpp b13171` (same weights, same 5-domain prompts, matched denominators, `|ΔT| <= 1.61 °C`).
 
 ---
 
-## 1. Research Question
+## 1. Measured Hardware Ceilings
 
-Can a **zero-framework-dependency native C++20/CUDA engine** compiled specifically for a constrained `8 GiB` consumer WDDM GPU overcome the three walls of large sparse MoE inference—(1) heterogeneous VRAM/DDR5/PCIe bandwidth mismatch, (2) Windows WDDM preemption & OS page-cache thrashing on a `40.96 GB` external lookup table, and (3) `1M`-token exact FP16 KV scaling—**without degrading numerical precision by even a single routing cliff**?
+Before writing kernels, I profiled each subsystem on this machine ([data/hardware_ledger.json](data/hardware_ledger.json)):
 
-## 2. 5D Silicon Survey (Measured Physical Ceilings)
+- **VRAM & L2**: `255.1 GB/s` sustained past L2 (`P2 8250 MHz`); `857–964 GB/s` inside `24 MB` L2.
+- **GPU Compute**: `FP32 12.59` · `BF16(F32) 27.27` · `FP8(F32) 53.13` · `FP8(F16) 105.06` TFLOPS · `INT8 107.75` TOPS (no native NVFP4 on Ada).
+- **CPU & DDR5**: `14T` physical cores reach `74.1–78.7 GB/s`; one P-core is `2.22×` faster than one E-core.
+- **PCIe & NVMe**: `Gen4×8` with a single DMA engine (`12.60 GB/s` total bidirectional); NVMe Direct-IO hits `77.1 µs` at `4K QD=16` and `7.035 GB/s` sequential.
+- **WDDM Scheduling**: Kernels `>= 2.0 ms` hit Windows 11 `200 Hz` desktop preemption; bare launch overhead is `7.12 µs` vs `0.638 µs` inside static CUDA Graphs.
 
-Before writing a single kernel, I measured all five hardware subsystems ([data/hardware_ledger.json](data/hardware_ledger.json)):
+## 2. What Actually Moved the Needle
 
-1. **VRAM & L2**: `255.1 GB/s` sustained read past L2 (`P2 8250 MHz`), `857–964 GB/s` inside the `24 MiB` L2 cache.
-2. **Compute Ladder**: `FP32 12.59` → `BF16(F32) 27.27` → `FP8(F32) 53.13` → `FP8(F16) 105.06` TFLOPS → `INT8 107.75` TOPS (Ada `sm_89` has no native NVFP4).
-3. **Hybrid CPU (`6P+8E`)**: `14T` physical-core DDR5 bandwidth `74.1–78.7 GB/s`; single P-core outperforms E-core by `2.22×`.
-4. **PCIe & Storage**: `Gen4×8` with **`ASYNC_ENGINE_COUNT = 1`** (`12.60 GB/s` shared bidirectional—no full-duplex H2D+D2H); NVMe Direct-IO `4K QD=16 77.1 µs`, sequential `7.035 GB/s`.
-5. **WDDM Overhead**: Single kernels `>= 2.0 ms` hit Win11 `200 Hz` desktop preemption; bare kernel launch costs `7.12 µs` vs **`0.638 µs`** inside static CUDA Graphs (`11.2×` reduction).
+1. **Split VRAM and RAM layouts (`.q4pack v2` ⊔ `NCL-4`)**:
+   - VRAM packs hot experts in `128 B` SoA (`.q4pack v2`) with zero size inflation.
+   - RAM pre-expands cold `IQ3_S` experts into `NCL-4` 4-bit nibbles (exploiting `IQ3_S`'s exact `2n - 15` 0-ULP linear codebook), removing AVX2 `vgather` lookups and raising effective DDR5 bandwidth from **`25.1` to `~67 GB/s`** while staying GPU-readable (`FmtNCL4`).
+2. **Non-duplicate partitioning (`VRAM_HOT ⊔ RAM_COLD`) + online epoch promotion**:
+   - Dropping duplicate weight copies frees RAM for `NCL-4` and Tier-2 KV. Replacing static test-domain priors (`q4ep`) with deterministic epoch-boundary promotion (`DYN_EPOCH = 16`) gained **`+24.2%` E2E** on unseen hold-out prompts while staying `100%` bit-exact under greedy MTP across 16 epochs.
+3. **Fixing Ada `sm_89` SASS bottlenecks**:
+   - `cuobjdump` caught per-lane quant LUTs in `__constant__` compiling to `LDC c[0x3]` (32-way serialization). Moving LUTs to `__device__` and loading into SMEM via cooperative `LDG.E.128 → STS.128` removed every `c[0x3]` instruction with `0 B` stack frames and `0` spills.
+   - For Top-512 block-sparse attention, `2Q×8H` outperformed both `4Q` (`272 B` stack spill) and `8Q` (`~1,500`-block union blowup).
+4. **Heterogeneous scheduling (`B_cross ≈ 480 tok`)**:
+   - Decode and small chunks (`B <= 128`) run cold experts in place on `14T` physical CPU cores (`2.2:1` P:E weighting), sending only `12 KB/layer` of activations over PCIe.
+   - Large cold prefills (`B >= 2,048`) stream cold experts via ping-pong PCIe buffers into GPU `BF16-TC` (`~4×` faster than CPU).
+5. **1M exact FP16 3-tier NVMe KV + `double fmod` IMRoPE**:
+   - An `8×` lossless pooled sparse indexer takes `640 MB` at `1M` tokens. Immutable `8 KB` dual-sector KV blocks tier across `VRAM ↔ RAM ↔ Win32 IOCP NVMe` (`FILE_FLAG_NO_BUFFERING|OVERLAPPED`), keeping `RSS = 12.61 GB` and `wddmDelta = 0.0 MB`.
+   - Unifying CPU/GPU IMRoPE with `double fmod` kept 1M phase error to `0.000013°`, giving **`5/5 (100%)`** on 1M 5-needle NIAH.
+6. **Daily serving fixes (prefix cache, stochastic MTP, Rust gateway)**:
+   - Profiling an `18.4K`-token agent loop caught a `5.42 s` TTFT regression: dense `stride = 64` decode snapshots wrapped a 4-slot ring and evicted `prefill_end`. Pinning the system anchor, protecting `prefill_end`, and using 6 slots with `stride = 512` brought warm TTFT down to **`475 ms` (`99.9%` hit)**.
+   - Zero-alloc batched Leviathan rejection sampling enabled unbiased `temperature > 0` MTP at `94.3%` of greedy speed (`53.5 tok/s`, `80%` acceptance).
+   - A `603 KB` zero-crate pure-Rust gateway (`4.9 MB` RSS) serves OpenAI Chat, OpenAI Responses, and Anthropic Messages (`/count_tokens`), defaults to `16,384` output tokens, cancels upstream immediately on `stop`/disconnect, and hot-reloads TOML configs with syntax-error rollback.
 
-## 3. Core Systems & Kernel Breakthroughs
+## 3. Numbers & Negative Results
 
-1. **Silicon-Matched 0-ULP Dual Representation (`.q4pack v2` ⊔ `NCL-4`)**:
-   - In VRAM, cold-to-hot residency is limited strictly by bytes per expert; `.q4pack v2` packs weights into `128 B`-aligned SoA with `0` size inflation.
-   - In RAM, `IQ3_S`'s 16-entry codebook obeys an exact `2n - 15` (`0-ULP`) linear formula. Pre-expanding cold RAM experts into `NCL-4` 4-bit nibbles replaces slow AVX2 `vgather` lookups with pure SIMD FMA, lifting effective DDR5 bandwidth from **`25.1` to `~67 GB/s`** (`2.67×`), while remaining directly readable by GPU kernels (`FmtNCL4`).
-2. **Non-Duplicate `VRAM_HOT ⊔ RAM_COLD` & Deterministic Online Promotion**:
-   - Eliminating redundant copies frees gigabytes of RAM for `NCL-4` and Tier-2 KV. Removing static test-domain priors (`q4ep`) and replacing them with deterministic epoch-boundary promotion (`DYN_EPOCH = 16`) raised unseen hold-out throughput **`+24.2%` E2E** while keeping greedy MTP **`100.00% BIT-EXACT`** across 16 promotion epochs.
-3. **Ada `sm_89` Constant-Cache Elimination & `0`-Spill Single-Buffer Kernels**:
-   - `cuobjdump --dump-sass` revealed that per-lane dequant lookup tables placed in `__constant__` compiled to `LDC c[0x3]`, causing 32-way warp serialization. Moving LUTs to `__device__` and cooperatively loading them via `LDG.E.128 → STS.128` into `__shared__` eliminated every `c[0x3]` instruction while keeping `0 B` stack frames and `0` register spills.
-   - For block-sparse attention (`Top-512`), `8Q` merging inflated the sparse block union to `~1,500` blocks and `4Q` spilled `272 B` of stack; **`2Q×8H`** achieved the exact roofline optimum.
-4. **Heterogeneous Crossover (`B_cross ≈ 480 tok`)**:
-   - At `B <= 128` (decode / small incremental prefill), cold experts stay in DDR5 and compute in place on `14T` physical CPU cores (`2.2:1` P:E asymmetric split), crossing PCIe only with `12 KiB/layer` activations.
-   - At `B >= 2,048` (large cold prefill), amortizing PCIe transfer over `64–128` tokens per expert via ping-pong double buffers into GPU `BF16-TC` runs **`~4×` faster** than CPU execution.
-5. **Native `1M` Exact FP16 3-Tier NVMe KV + Unified `double fmod` IMRoPE**:
-   - An `8.0×` lossless pooled sparse indexer consumes only `640 MiB` at `1M` tokens. Immutable `8 KiB` dual-sector KV blocks spill cleanly across `VRAM ↔ RAM ↔ Win32 IOCP NVMe` (`FILE_FLAG_NO_BUFFERING|OVERLAPPED`), paired with coupled VRAM-shrink eviction locking `RSS <= 13.50 GiB` and `32 MiB` Direct-IO `tok_embd`.
-   - Unifying CPU and GPU IMRoPE phase computation with `double fmod` reduced `1M`-position phase error to `0.000013°`, unlocking **`1M (1,047,451 tok)` 5-needle NIAH `5/5 (100.00%)`**.
-6. **Production Serving Closure (Protected Prefix Cache + Stochastic MTP + Zero-Crate Pure-Rust Gateway)**:
-   - Profiling a real multi-turn `18.4K` agent workload caught a `5.42 s` TTFT regression: dense decode checkpoints (`stride = 64`) wrapped a 4-slot ring during an `875`-token reply and evicted `prefill_end`. Pinning the system anchor (`is_anchor`), protecting the latest `prefill_end` (`is_turn_start`), widening stride to `512`, and expanding to `6` slots cut TTFT to **`475 ms` (`99.9%` hit)**.
-   - Replacing greedy-only MTP with zero-alloc Top-K/P + batched Leviathan rejection sampling preserved unbiased `temperature > 0` output at `94.3%` of greedy throughput (`53.5 tok/s`, `80%` MTP acceptance).
-   - A companion **`603.5 KiB` zero-crate pure-Rust gateway** (`4.86 MiB` RSS) adds OpenAI Chat, OpenAI Responses (13 SSE events + `previous_response_id`), Anthropic Messages (`/count_tokens`, `thinking_delta`, `signature_delta`), `16,384` default output budget, immediate `stop`/disconnect upstream abort, and TOML hot-reload with syntax-error rollback.
-
-## 4. Certified Summary vs. `llama.cpp b13171`
-
-All speedups strictly observe **Guardrail A** (same-denominator `Pred Core / E2E` only) and **Guardrail B** (`--expert-prior none`, `--prefill-tc fp32` default, `|ΔT| <= 1.61 °C`). See [data/certified_benchmarks.json](data/certified_benchmarks.json) and [WAVE6_REDTEAM_AUDIT.md](WAVE6_REDTEAM_AUDIT.md) for the complete gate-by-gate breakdown.
-
-## 5. Seven Falsified Hypotheses
-
-Every killed optimization (`--cpu-vnni`/`INT16`, `20/20` thread spinning, `__constant__` LUTs, `smem[2]`/`4Q`/`8Q`, `selective_bf16` at `1M`, static `q4ep` prior, OS `mmap` & stripped `Pure Core` speedup inflation) is documented with failure metrics in [../../knowledge/FALSIFIED_IDEAS.md](../../knowledge/FALSIFIED_IDEAS.md).
+- Structured numbers: [data/certified_benchmarks.json](data/certified_benchmarks.json)
+- Detailed verification pass: [WAVE6_REDTEAM_AUDIT.md](WAVE6_REDTEAM_AUDIT.md)
+- Ideas that failed and were removed: [../../knowledge/FALSIFIED_IDEAS.md](../../knowledge/FALSIFIED_IDEAS.md)

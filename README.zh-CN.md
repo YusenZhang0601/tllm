@@ -1,106 +1,107 @@
-# tLLM（裸金属大模型推理引擎与硬件物理实验室）
+# tLLM
 
 [![CI](https://github.com/YusenZhang0601/tllm/actions/workflows/ci.yml/badge.svg)](https://github.com/YusenZhang0601/tllm/actions/workflows/ci.yml)
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![Engine](https://img.shields.io/badge/Engine-C%2B%2B20%20%2B%20CUDA%20(零框架依赖)-76B900.svg)](#架构总览)
-[![Gateway](https://img.shields.io/badge/Gateway-纯%20Rust%20(0%20外部%20Crate%20%7C%20603%20KiB)-DEA584.svg)](gateway/tri-protocol-rs/)
-[![1M Context](https://img.shields.io/badge/1M%20FP16%20NIAH-5%2F5%20on%208%20GiB%20VRAM-brightgreen.svg)](#核心实测成绩study-01rtx-4060-8-gib-wddm)
-[![English](https://img.shields.io/badge/Docs-English-blue.svg)](README.md)
+[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+[English](README.md)
 
-**第一性原理零依赖 C++20/CUDA LLM & MoE 推理引擎、603 KiB 纯 Rust 三协议热配置网关、跨硬件物理认知总账与零退化对抗红队实证仓。**
+**tLLM** 是我从零手写的独立 C++20/CUDA 大模型推理引擎与纯 Rust 伴生网关，目标是把消费级硬件上的 LLM / MoE 推理性能压到实测物理上限附近，并把踩过的硬件坑、精度规律和实验数据完整留档。
 
-我从零构建了 **`tLLM`**（*Tony's Targeted LLM Inference Lab*）——全栈**零 `llama.cpp`、`ggml`、`cudart`、`cuBLAS`、Python 与第三方 Rust crate 依赖**，在消费级异构硬件上不靠牺牲任何精度，从硬件物理账出发逼近真实硅片上限。
+整个推理与服务链路上没有 `llama.cpp`、`ggml`、`cudart`、`cuBLAS`、Python，也没有任何第三方 Rust crate。引擎编出来是单个 `9.6 MB` 二进制（运行时只动态加载 `nvcuda.dll`）；前面配的纯 Rust 网关编出来只有 `603 KB`（常驻 `4.9 MB` 内存），原生支持 OpenAI Chat、OpenAI Responses 和 Anthropic Messages，配置文件改完 1 秒内热生效。
 
-在单张 **RTX 4060 8 GiB（Windows 11 WDDM）+ 32 GiB DDR5** 桌面主机上运行 **`Qwen4-35B-A3B`（`IQ3_XXS` + `40.96 GB` 外置 BF16 N-gram 大表 + MTP 投机解码）**：
+在单张 **RTX 4060 8 GB** 桌面机（`i5-14600KF`、`32 GB` DDR5、PCIe 4.0 NVMe、Windows 11 WDDM）上跑 **`Qwen4-35B-A3B`**（`IQ3_XXS` `15.5 GB` + `40.96 GB` 外置 BF16 N-gram 表 + MTP 草稿头）：
 
-- **同分母同温区硬超 `llama.cpp b13171`**：5 领域单路解码达 **`1.73× Core / 1.77× E2E`**（`73.04 / 66.39 tok/s`，数学域 **`2.04× / 2.06×`**，`|ΔT| = 0.07 °C`）；2 路并发 **`1.86×`**（`62.74 E2E tok/s`）；显式 opt-in 32K 预填 **`2.21×`**（`873.5 tok/s`）；
-- **`8 GiB` 显存打穿 `1M (1,047,451 tok)` 精确 FP16 5 针 NIAH = `5/5 (100.00%)`**：相对 `llama.cpp 64K` 触墙上限提升 **`16×`**，全程 `96,259` 行 PDH 采样 **`wddmDelta = 0.0 MiB`**、`RSS = 12.606 GiB`、实测 Win32 Direct-IO 读取 **`4.697 GB`** N-gram 字节；
-- **零精度退化铁证**：相对精确 FP32 主锚达 **`KL = 6.242e-10`**，`prose` 困惑度反超 `llama.cpp Q8_1` **`-23.73%`**，贪心 MTP **`100.00% BIT-EXACT`**（`27/27 + 2/2` 跨 16 轮动态晋升周期），4/4 N-gram 反绕过金丝雀投毒验真，全核 SASS `0 B` 栈帧、`0` 寄存器溢出；
-- **真实日常多轮 Agent 闭环**：在 `18.4K` 上下文原生 Agent 会话中，经自研 **`603.5 KiB` 零 crate 纯 Rust 网关**（常驻仅 `4.86 MiB` RSS，原生支持 **OpenAI Chat / OpenAI Responses / Anthropic Messages** 与真实分词 `/count_tokens`）实现 **`99.9%` 前缀缓存命中、`475 ms` 首字延迟、`53.5 tok/s` 解码（`mtp 80%`）**。
-
-> [!NOTE]
-> **学术级研究与工程实证仓（Research Artifact），而非小白一键启动器。**
-> 我将 `tLLM` 定位为一座**持续演进的裸金属推理实验室**——沉淀可复用源码积木、按模型裁剪拼装的极瘦专用运行时、跨代硬件物理账本、可复现红队门禁以及**坦荡公开的已证否死路清单**；它不追求取代 `llama.cpp` 或 `Ollama` 成为全能消费级安装包。架构哲学与贡献边界见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) 与 [CONTRIBUTING.md](CONTRIBUTING.md)。
+- **解码 73.0 tok/s**（端到端 `66.4 tok/s`）—— 同分母下比 `llama.cpp b13171` 快 **1.73× / 1.77×**，数学题快 **2.04× / 2.06×**。
+- **8 GB 显存跑通 1M 上下文（`1,047,451` tokens）**：精确 FP16 KV 下 5 根高熵针 **5/5 全中**（`llama.cpp` 过 64K 即 OOM），WDDM 共享显存零溢出，峰值内存 `12.6 GB`。
+- **不掉精度**：相对精确 FP32 基准 `KL = 6.24e-10`，英文文本困惑度比 `llama.cpp`（`Q8_1` 激活）低 `23.7%`，贪心 MTP 逐字 `100%` 一致。
+- **日常多轮 Agent 实测**：`18.4K` 上下文对话经纯 Rust 网关，前缀缓存命中 `99.9%`，热首字 **475 ms**，随机采样解码 `53.5 tok/s`。
 
 ---
 
-## 核心实测成绩（Study 01：RTX 4060 8 GiB WDDM）
+## 实测对比（RTX 4060 8 GB WDDM vs `llama.cpp b13171`）
 
-**硬件**：RTX 4060 8 GiB Ada（`sm_89`，穿透 L2 实测带宽 `255.1 GB/s`，WDDM `572.16`）· Intel i5-14600KF（`6P+8E`，DDR5-6000 `74–79 GB/s`）· 32 GiB RAM（硬红线 `<= 13.50 GiB` RSS）· PCIe 4.0×8（单 DMA `12.60 GB/s`）· PCIe 4.0 NVMe（Direct-IO 顺序 `7.04 GB/s`）。  
-**测量护栏**：严守完全同分母（`Pred Core` 对 `llama.cpp predicted_per_second`，`E2E` 对完整端到端墙钟，严禁拿剥离草稿/回滚/IO 等待的内部 `Pure Core` 除参考全口径）、默认 `--expert-prior none`（零测试集过拟合）、默认 `--prefill-tc fp32`、同温区 `|ΔT| <= 5.0 °C`。
+同权重、同五领域测试集、同分母口径（`Pred Core` 对齐 `llama.cpp` 的 `predicted_per_second`，包含草稿/验证/IO 等待；`E2E` 为端到端总墙钟）、默认零先验（`--expert-prior none`）、默认 `fp32` 预填、同温区（`|ΔT| <= 1.6 °C`）。
 
-| 实测场景（`RTX 4060 8 GiB WDDM`，`5800M` 除非另注） | `tLLM` (`qwen4-native`) | `llama.cpp b13171` | 同分母加速比 | 核验门禁与温区证据 |
+| 场景（未另注均为 `5800 MB` 显存上限） | tLLM (`qwen4-native`) | `llama.cpp b13171` | 加速比 | 备注 |
 |---|---:|---:|---:|---|
-| 5 领域单路解码 MTP-OFF（零先验） | `51.40 / 47.93` tok/s | `31.62 / 28.86` tok/s | **`1.63× / 1.66×`** | 0 溢出，`wddmDelta = 0.0 MiB` |
-| 5 领域单路解码 MTP-ON（`d3 K=32K` 零先验） | **`73.04 / 66.39`** tok/s | `42.23 / 37.51` tok/s | **`1.73× / 1.77×`** | `math 86.34 / 77.36`（**`2.04× / 2.06×`**），`ΔT = 0.07 °C` |
-| 游戏共存档（`4500M` 限额，MTP-ON） | `62.44 / 57.30` tok/s | `42.23 / 37.51` tok/s | **`1.48× / 1.53×`** | `vFree = 2,312 MiB`，`ΔT = 0.02 °C` |
-| 2 路并发聚合吞吐（`OFF / ON / fast`） | `57.55 / 59.99 / 62.74` E2E | `33.78` E2E | **`1.70×–1.86×`** | 墙钟闭合误差 `<= 0.011%` |
-| Cold-32K 冷预填（默认 `fp32` / opt-in `split_bf16` / `selective_bf16 <=512K`） | `483.8 / 687.4 / 873.5` | `395.9` tok/s | **`1.22× / 1.74× / 2.21×`** | 默认严锁精确 `fp32`；`selective_bf16` 严格限定 `<=512K` |
-| **`1M (1,047,451 tok)` 精确 FP16 5 针 NIAH** | **`5/5 (100.00%)`** | `64K` 触墙 OOM | **`16×` 上下文上限** | `RSS 12.606 GiB`，`vFree 1,187 MiB`，`wddmDelta 0.0 MiB` |
-| 真实多轮 Agent（`18.4K` 经纯 Rust 网关） | `727` 冷填 → **`475 ms` 首字** | — | **`99.9%` 前缀命中** | `dec 53.5 tok/s`，`mtp 80%`，网关常驻仅 `4.86 MiB` |
+| 5 领域解码，MTP 关 | `51.40 / 47.93` tok/s | `31.62 / 28.86` tok/s | **1.63× / 1.66×** | 零溢出，WDDM 共享增量 `0 MB` |
+| 5 领域解码，MTP 开（`d=3, K=32K`） | **73.04 / 66.39** tok/s | `42.23 / 37.51` tok/s | **1.73× / 1.77×** | 数学：`86.34 / 77.36`（**2.04× / 2.06×**） |
+| 低显存档（`4500 MB`，MTP 开） | `62.44 / 57.30` tok/s | `42.23 / 37.51` tok/s | **1.48× / 1.53×** | 给桌面/游戏留出 `2.3 GB` 空闲显存 |
+| 2 路并发聚合（E2E） | `57.55` (关) · `59.99` (开) · `62.74` (fast) | `33.78` tok/s | **1.70×–1.86×** | 墙钟闭合误差 `<= 0.011%` |
+| 32K 冷预填（`fp32` / `split_bf16` / `selective_bf16`） | `483.8` / `687.4` / `873.5` tok/s | `395.9` tok/s | **1.22× / 1.74× / 2.21×** | 默认 `fp32`；`selective_bf16` 仅限 `<= 512K` |
+| **1M 精确 FP16 5 针大海捞针** | **5/5 (100%)** | > 64K OOM | **16× 上下文** | `12.61 GB` 内存，实读 `4.70 GB` N-gram |
+| 多轮 Agent（`18.4K` 上下文，经 Rust 网关） | `727` 冷填 → **475 ms** 热首字 | — | **99.9% 命中** | `53.5 tok/s`（`T > 0`），MTP 接受率 `80%` |
 
-完整研究报告与独立红队终审见：[STUDY_REPORT.md](studies/2026-12_ada-sm89-8gb-qwen4-35b/STUDY_REPORT.md) · [WAVE6_REDTEAM_AUDIT.md](studies/2026-12_ada-sm89-8gb-qwen4-35b/WAVE6_REDTEAM_AUDIT.md) · [certified_benchmarks.json](studies/2026-12_ada-sm89-8gb-qwen4-35b/data/certified_benchmarks.json)。
+完整报告与校验记录：[Study 01 技术报告](studies/2026-12_ada-sm89-8gb-qwen4-35b/STUDY_REPORT.md) · [独立复核报告](studies/2026-12_ada-sm89-8gb-qwen4-35b/WAVE6_REDTEAM_AUDIT.md) · [结构化数据 JSON](studies/2026-12_ada-sm89-8gb-qwen4-35b/data/certified_benchmarks.json)。
 
 ---
 
-## 架构总览
-
-`tLLM` 坚持**“源码层积木化复用 × 编译期按模型裁剪拼装极瘦专用运行时 × 全栈配置热切换”**哲学（详见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)）：
+## 核心设计
 
 ```mermaid
 flowchart LR
-    C["客户端<br/>OpenAI Chat / Responses / Anthropic"] --> GW["纯 Rust 三协议网关<br/>603.5 KiB | 0 外部 Crate | 4.86 MiB RSS<br/>TOML 无停机热加载与语法错回退"]
-    GW --> ENG["零依赖 C++20/CUDA 引擎<br/>9.59 MiB | 仅动态加载 nvcuda.dll<br/>三层防挤出前缀缓存 + 无偏随机 MTP"]
-    ENG --> VRAM["Tier 1: 显存 8 GiB (255 GB/s)<br/>.q4pack v2 128B SoA 热专家<br/>0 溢出 sm_89 核 + 静态 CUDA Graph"]
-    ENG --> RAM["Tier 2: DDR5 32 GiB (67 GB/s 实测)<br/>NCL-4 0-ULP 无查表冷专家<br/>6P+8E 非对称 14T (2.2:1) + Tier-2 KV"]
-    ENG --> NVME["Tier 3: NVMe Direct-IO (7.0 GB/s)<br/>40.96 GB BF16 N-gram 大表 (IOCP)<br/>8 KiB 双扇区 Tier-3 FP16 KV (1M)"]
+    C["OpenAI Chat / Responses<br/>Anthropic Messages"] --> GW["纯 Rust 网关<br/>603 KB, 0 crate, 4.9 MB 内存<br/>TOML 热重载"]
+    GW --> ENG["C++20 / CUDA 引擎<br/>9.6 MB, 仅动态加载 nvcuda.dll<br/>前缀缓存 + 无偏随机 MTP"]
+    ENG --> VRAM["显存 8 GB (255 GB/s)<br/>.q4pack v2 SoA 热专家<br/>0 溢出 sm_89 核 + CUDA Graph"]
+    ENG --> RAM["内存 32 GB (实测 67 GB/s)<br/>NCL-4 线性冷专家<br/>14T (6P+8E 2.2:1) + Tier-2 KV"]
+    ENG --> NVME["NVMe Direct-IO (7.0 GB/s)<br/>40.96 GB BF16 N-gram 表<br/>8 KB 双扇区 Tier-3 FP16 KV"]
 ```
 
----
+实际把性能拉出来的几处关键改动：
 
-## 八项实测验证的底层突破与七条已证否死路
-
-### 八项有效突破
-1. **硅片匹配 0-ULP 双表示（`.q4pack v2` ⊔ `NCL-4`）**：显存用 128 B SoA 零膨胀多塞热专家，内存把 `IQ3_S`（`2n-15`）无损预展开为 4-bit 线性 nibble 彻底干掉 AVX2 `vgather`，实测 DDR5 有效吞吐从 **`25.1` 拉至 `67 GB/s`**（[q4pack.cpp](engines/qwen4-sm89/src/q4pack.cpp)、[ops_cpu_avx2.cpp](engines/qwen4-sm89/src/ops_cpu_avx2.cpp)）。
-2. **无重复分区（`VRAM_HOT ⊔ RAM_COLD`）+ 确定性周期动态晋升**：消除双份权重拷贝，零域外先验下域外提速 **`+24.2%` E2E** 同时严守 16 周期 **`100.00%` BIT-EXACT** MTP（[het_pool.cpp](engines/qwen4-sm89/src/het_pool.cpp)）。
-3. **Ada `sm_89` 零常量缓存序列化与 0 溢出高占用单缓冲核**：将反量化查找表迁出 `__constant__`（消除 `LDC c[0x3]` 32-way 串行化），改用 `__device__` + 协同 `LDG.E.128 → STS.128` 进 SMEM，全核 `0 B` 栈帧、`0` spill（[qwen4_sm89_soa.cu](engines/qwen4-sm89/kernels/qwen4_sm89_soa.cu)）。
-4. **块稀疏多查询并集膨胀律（`2Q×8H` 最优）**：避开 `8Q` 并集暴涨至 ~1,500 块与 `4Q` `272 B` 栈溢出（[qwen4_sm89_fused.cu](engines/qwen4-sm89/kernels/qwen4_sm89_fused.cu)）。
-5. **异构 MoE 物理翻转调度（`B_cross ≈ 480 tok`）+ 混合 `6P+8E` `14T` 非对称加权**：小批原地 CPU 算（仅跨 PCIe 传 `12 KiB/层` 激活），大块预填走双缓冲流式送 GPU `BF16-TC`（[prefill_sched.cpp](engines/qwen4-sm89/src/prefill_sched.cpp)）。
-6. **WDDM 200 Hz `<= 1.0 ms` 分片 + CUDA Graph 寄存器回放**：绕开桌面 `>= 2.0 ms` 抢占悬崖并将发射开销从 `7.12 µs` 压至 `0.638 µs`（[cuda_graph.cpp](engines/qwen4-sm89/src/cuda_graph.cpp)）。
-7. **8 GiB 原生 `1M` 精确 FP16 三级 NVMe KV + 统一 `double fmod` IMRoPE**：`8.0×` 无损池化索引器（`1M` 仅 `640 MiB`）+ `8 KiB` 双扇区 Direct-IO + 百万位置相位误差仅 `0.000013°`（[kv_cache_tiered.cpp](engines/qwen4-sm89/src/kv_cache_tiered.cpp)）。
-8. **三层防挤出前缀缓存 + 无偏随机 MTP + 纯 Rust 三协议热配置网关**：固定锚点 + `is_turn_start` 保护 `prefill_end`（步长 `512`、6 槽）+ 批量 Leviathan 无偏采样（`T>0` 达贪心 `94.3%`）+ `603.5 KiB` 零 crate 网关（[gateway/tri-protocol-rs/](gateway/tri-protocol-rs/)）。
-
-### 七条坦荡公开的已证否死路（详见 [knowledge/FALSIFIED_IDEAS.md](knowledge/FALSIFIED_IDEAS.md)）
-1. **CPU 低比特激活近似（`--cpu-vnni` / `INT16`）**：离散 MoE 路由遇极端离群点（`±120,000`）触发临界翻转（`KL = 1.59e-2`）且反慢 `-8.8%` → 确立 **`W_low × A_high`** 铁律；
-2. **`20/20` 全逻辑线程自旋**：饿死 OS/WDDM 提交线程引发 **`10×` 崩塌** → 改为 `14T` 物理核 `2.2:1` 权重；
-3. **`__constant__` 存放逐 lane 查表**：Ada `sm_89` 编译为 `LDC c[0x3]` 32-way 串行化；
-4. **高寄存器压强硬上 `smem[2]` 双缓冲与 `4Q`/`8Q` 稀疏核**：触发寄存器溢出（`+8 s` 倒退）或并集膨胀；
-5. **`selective_bf16`（7-bit 尾数）用于 `1M` 长程递推**：30 层非重置 GDN 跨 256 块舍入累积致 `1M` NIAH **`0/5` 崩溃**，切回默认 `fp32` 立刻反转为 **`5/5 (100.00%)`**；
-6. **静态测试域专家先验 `q4ep`**：导致域外过拟合，永久移除默认加载；
-7. **大表走 OS `mmap` 与跨引擎不等分母比速**：`mmap` 挤爆 32 GiB Windows 页缓存，内部 `Pure Core` 除参考全口径属口径通胀，永久封杀。
+- **显存和内存用两套权重格式（[q4pack.cpp](engines/qwen4-sm89/src/q4pack.cpp)、[ops_cpu_avx2.cpp](engines/qwen4-sm89/src/ops_cpu_avx2.cpp)）**：8 GB 显存寸土寸金，热专家用零膨胀的 `128 B` SoA 格式（`.q4pack v2`）多塞权重；内存侧则利用 `IQ3_S` 码本刚好满足精确线性关系 `2n - 15`（0 ULP），把冷专家预展开为 4-bit 线性格式 `NCL-4`，彻底绕开 AVX2 `vgather` 查表瓶颈，把 DDR5 实测带宽从 **25 GB/s 拉到了 67 GB/s**。
+- **干掉 Ada 常量缓存串行化（[qwen4_sm89_soa.cu](engines/qwen4-sm89/kernels/qwen4_sm89_soa.cu)、[qwen4_sm89_fused.cu](engines/qwen4-sm89/kernels/qwen4_sm89_fused.cu)）**：反汇编 `cuobjdump` 时发现，反量化查表放 `__constant__` 会生成 `LDC c[0x3]`，在 `sm_89` 上把 warp 打成 32 路串行。改放 `__device__` 并用 `LDG.E.128 → STS.128` 协同搬进 shared memory 后，清零全部 `c[0x3]`，同时保持 `0 B` 栈帧和 `0` 寄存器溢出。Top-512 块稀疏注意力上，`2Q×8H` 刚好卡在 `4Q` 栈溢出和 `8Q` 并集膨胀之间。
+- **冷专家何时留 CPU、何时过总线（[prefill_sched.cpp](engines/qwen4-sm89/src/prefill_sched.cpp)、[het_pool.cpp](engines/qwen4-sm89/src/het_pool.cpp)）**：`480` token 以下（解码和小增量），走 `12.6 GB/s` PCIe 搬权重血亏，直接留 DDR5 里用 CPU 原地算（每层只跨 PCIe 传 `12 KB` 激活）；大块冷预填（`>= 2048` token）每个专家能复用 64–128 个 token，双缓冲流式搬去 GPU 跑 `BF16-TC` 反而比 CPU 快近 4 倍。显存与内存严格无重复分区（`VRAM_HOT ⊔ RAM_COLD`），按固定周期动态晋升热专家，域外速度提了 `24.2%` 且贪心 MTP 依然逐位一致。
+- **在 32 GB 内存里稳跑 40.96 GB N-gram 表和 1M FP16 KV（[kv_cache_tiered.cpp](engines/qwen4-sm89/src/kv_cache_tiered.cpp)、[ple_ngram_iocp.cpp](engines/qwen4-sm89/src/ple_ngram_iocp.cpp)）**：对超过物理内存的大表用 `mmap` 会把 Windows Standby 缓存挤爆（`112 µs` 缺页）。N-gram 表和 Tier-3 KV 全部走 Win32 `FILE_FLAG_NO_BUFFERING|OVERLAPPED` 异步 Direct-IO（`8 KB` 双扇区），配 `640 MB` 无损 8× 池化索引器和 CPU/GPU 统一 `double fmod` IMRoPE（1M 位置相位误差 `0.000013°`）。
+- **补齐日常 Agent 链路（[model.cpp](engines/qwen4-sm89/src/model.cpp)、[mtp_shortlist.cpp](engines/qwen4-sm89/src/mtp_shortlist.cpp)、[gateway/tri-protocol-rs/](gateway/tri-protocol-rs/)）**：真实多轮对话里查出一个 `5.4 s` 首字回退——原本每 `64` token 存一次解码快照把 `prefill_end` 挤出了环形槽。改为固定系统锚点 + 保护最近一轮 `prefill_end` + 6 槽 `512` 步长后，热首字降回 `475 ms`。采样侧补了零分配批量 Leviathan 拒绝采样，开 `temperature > 0` 也能跑出贪心 `94.3%` 的速度。纯 Rust 网关把默认输出放宽到 `16,384`、支持断连和 `stop` 秒停上游，并带语法校验失败自动回滚的 TOML 热重载。
 
 ---
 
-## 活体仓库导航与离线复核
+## 踩过的坑（实测不成立的方案）
 
-`tLLM` 按 [AGENTS.md](AGENTS.md) 活体维护规范组织，后续 `v0.2`（Blackwell `sm_120` 16 GiB 跨代迁移）与轻量微调研究可直接按模块化目录自然生长：
+下面这些点子纸面上看着很合理，实际写完在卡上测下来都翻车了，直接记在这里防重复踩坑（详见 [knowledge/FALSIFIED_IDEAS.md](knowledge/FALSIFIED_IDEAS.md)）：
 
-- 治理与路线：[AGENTS.md](AGENTS.md) · [STATUS.md](STATUS.md) · [ROADMAP.md](ROADMAP.md) · [CONTRIBUTING.md](CONTRIBUTING.md)
-- 活体认知总账：[knowledge/HARDWARE_PHYSICS_LEDGER.md](knowledge/HARDWARE_PHYSICS_LEDGER.md) · [knowledge/FALSIFIED_IDEAS.md](knowledge/FALSIFIED_IDEAS.md)
-- 方法与架构：[docs/METHODOLOGY.md](docs/METHODOLOGY.md) · [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- 源码与实证：[engines/qwen4-sm89/](engines/qwen4-sm89/) · [gateway/tri-protocol-rs/](gateway/tri-protocol-rs/) · [harness/](harness/) · [studies/2026-12_ada-sm89-8gb-qwen4-35b/](studies/2026-12_ada-sm89-8gb-qwen4-35b/)
+- **CPU 侧用 `VNNI` / `INT16` 低精度算冷专家**：MoE 激活离群点高达 `±120,000`，叠加 `256 选 8` 离散路由，一降激活精度 `KL` 直接炸到 `1.59e-2`，而且反而慢了 `8.8%`。老实守住“低比特权重 × FP32 激活”又快又准。
+- **把 6P+8E 的 20 个逻辑核全绑满自旋**：把 Windows 调度器和 CUDA 提交线程饿死了，吞吐暴跌 `10×`。改用 `14` 个物理核按 `2.2:1` 分块后恢复满血。
+- **`__constant__` 放查表 & 硬上 `smem[2]` 双缓冲**：`__constant__` 触发 `LDC c[0x3]` 32 路串行；`smem[2]` 寄存器溢出反慢 `+8 s`；`4Q` 稀疏核栈溢出 `272 B`，`8Q` 并集膨胀到 ~`1,500` 块。
+- **`selective_bf16` 拉到 1M 上下文**：`512K` 下 NIAH 稳过 `5/5` 且预填快一倍，但到 `1M` 时 7-bit 尾数在 30 层非重置 GDN 里跨 256 块累积漂移，直接崩成 `0/5`；切回 `fp32` 立刻变回 `5/5`。
+- **拿测试集统计静态专家先验（`q4ep`）**：一换域外问题就露馅，已删掉默认加载，改成零先验在线动态晋升。
+- **用 `mmap` 挂 40.96 GB 表 & 用内部 `Pure Core` 算加速比**：`mmap` 拖垮桌面内存；把扣掉草稿/回滚/IO 等待的内部 `83.27` 去除以 `llama.cpp` 的全口径 `42.23` 会吹出 `1.97×`，实际同分母是 `1.73× / 1.77×`。
 
-无 GPU 环境下即可在 macOS / Linux / Windows 本地跑通全部离线校验、零泄漏取证、纯 Rust 网关编测与红队框架单测：
+---
+
+## 仓库结构
+
+代码按源码层积木化复用、编译期按目标裁剪成独立瘦运行时的思路来管，硬件实测规律单独沉淀在 `knowledge/`，方便后续持续加新卡和新实验：
+
+- [engines/qwen4-sm89/](engines/qwen4-sm89/) — C++20/CUDA 引擎源码、单元测试与 Windows 构建脚本
+- [gateway/tri-protocol-rs/](gateway/tri-protocol-rs/) — 模型无关纯 Rust 网关（0 外部 crate，OpenAI Chat/Responses + Anthropic Messages）
+- [harness/](harness/) — 基准测试、双锚点精度核验、NVML 温控采集与离线单测
+- [studies/2026-12_ada-sm89-8gb-qwen4-35b/](studies/2026-12_ada-sm89-8gb-qwen4-35b/) — Study 01 技术报告、独立复核记录与结构化 JSON 数据
+- [knowledge/](knowledge/) — [硬件物理与配置联动总账](knowledge/HARDWARE_PHYSICS_LEDGER.md) · [已证否方案记录](knowledge/FALSIFIED_IDEAS.md)
+- [docs/](docs/) — [架构说明](docs/ARCHITECTURE.md) · [测量与精度方法](docs/METHODOLOGY.md)
+- [STATUS.md](STATUS.md) · [ROADMAP.md](ROADMAP.md) · [AGENTS.md](AGENTS.md) · [tools/validate_repo.py](tools/validate_repo.py)
+
+---
+
+## 本地构建与测试
+
+无需 GPU，在 macOS / Linux / Windows 上都能直接跑完仓库校验、Rust 网关编测和 Python 测试框架单测：
 
 ```bash
 python3 tools/validate_repo.py
 cargo test --manifest-path gateway/tri-protocol-rs/Cargo.toml
+cargo build --release --manifest-path gateway/tri-protocol-rs/Cargo.toml
 python3 -m unittest discover -s harness -v
 ```
 
+Windows + CUDA（`sm_89`）引擎编译与 50 项 C++20 单测见 [engines/qwen4-sm89/README.md](engines/qwen4-sm89/README.md)。
+
 ---
 
-## 诚实边界与协议
+## 边界与后续计划
 
-- **适用范围**：Study 01 聚焦单机单卡消费级异构系统（`8 GiB` VRAM + `32 GiB` DDR5 + NVMe，1–2 路并发），不宣称覆盖多卡/多机数据中心并行（TP/EP/PD 分离、NVLink/RDMA）或百路高并发调度；跨代迁移（RTX 5060 Ti 16 GiB Blackwell `sm_120`）规划为下一阶段 **Study 02 (`v0.2`)**。
-- **许可协议**：本仓代码与研究文档采用 [Apache-2.0](LICENSE) 许可；模型权重与外部基线工具归各自上游版权所有。
+当前版本只面向单卡消费级主机（1–2 路本地并发），不涉及多卡集群并行（TP/EP/RDMA）或百路高并发调度；定位偏向底层工程与实验复现仓，而不是给普通用户开箱即用的客户端。
+
+下一步（见 [ROADMAP.md](ROADMAP.md)）：把核心模块迁到 **RTX 5060 Ti 16 GB（Blackwell `sm_120`）**，实测 GDDR7、原生 FP8/NVFP4 和跨代扩展表现，之后再从轻量微调（比如重训 0.4B MTP 草稿头）切入。
+
+本仓采用 [Apache-2.0](LICENSE) 协议。
